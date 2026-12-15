@@ -31,6 +31,12 @@ class LibroDataHandler {
 
     public function create($datos) {
         $handle = fopen($this->rutaCsv, 'a');
+
+        $contenido = file_get_contents($this->rutaCsv);
+        if ($contenido !== '' && substr($contenido, -1) !== "\n") {
+            fwrite($handle, "\n");
+        }
+
         fputcsv($handle, [
             $datos['isbn'],
             $datos['titulo'],
