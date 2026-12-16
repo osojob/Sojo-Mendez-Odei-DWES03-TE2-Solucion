@@ -1,6 +1,7 @@
 <?php
 namespace App\controllers;
 use App\models\LibroDataHandler;
+use App\core\ApiResponse;
 
 class LibroController {
     private $dataHandler;
@@ -11,30 +12,40 @@ class LibroController {
 
     public function index() {
         $libros = $this->dataHandler->getAll();
-        echo json_encode($libros);
+        ApiResponse::success(200, 'Libros obtenidos correctamente', $libros);
     }
 
     public function show($isbn) {
         $libro = $this->dataHandler->findByIsbn($isbn);
-        echo json_encode($libro);
+        if ($libro) {
+            ApiResponse::success(200, 'Libro obtenido correctamente', $libro);
+        } else {
+            ApiResponse::error(404, 'Libro no encontrado');
+        }
     }
 
     public function store() {
         $json = file_get_contents('php://input');
         $datos = json_decode($json, true);
         $this->dataHandler->create($datos);
-        echo "Libro creado";
+        ApiResponse::success(201, 'Libro creado correctamente', $datos);
     }
 
     public function update($isbn) {
         $json = file_get_contents('php://input');
         $datos = json_decode($json, true);
-        $this->dataHandler->update($isbn, $datos);
-        echo "Libro actualizado";
+        if ($this->dataHandler->update($isbn, $datos)) {
+            ApiResponse::success(200, 'Libro actualizado correctamente', $isbn);
+        } else {
+            ApiResponse::error(404, 'Libro no encontrado');
+        }
     }
 
     public function destroy($isbn) {
-        $this->dataHandler->delete($isbn);
-        echo "Libro eliminado";
+        if ($this->dataHandler->delete($isbn)) {
+            ApiResponse::noContent();
+        } else {
+            ApiResponse::error(404, 'Libro no encontrado');
+        }
     }
 }
