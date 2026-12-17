@@ -4,7 +4,12 @@ require __DIR__ . '/../vendor/autoload.php';
 use App\core\Router;
 use App\core\ApiResponse;
 
-$url = $_GET['url'] ?? '';
+if (isset($_GET['url'])) {
+    $url = $_GET['url'];
+} else {
+    $url = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+    $url = ltrim($url, '/');
+}
 
 $urlArray  = [
     'HTTP' => $_SERVER['REQUEST_METHOD'],
@@ -56,6 +61,5 @@ if ($router->matchRoutes($urlArray)) {
         $controller->$action();
     }
 } else {
-    http_response_code(404);
     ApiResponse::error(404, 'Ruta no encontrada');
 }
